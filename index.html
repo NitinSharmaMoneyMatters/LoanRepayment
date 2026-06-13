@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free EMI Prepayment Calculator – MoneyMatters</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FBF8F3;
+    --brown: #3B2A1A;
+    --brown-light: #6B4C30;
+    --accent: #C4703A;
+    --accent-light: #F2C49B;
+    --green: #4A7C59;
+    --green-light: #D4EDD9;
+    --red: #B04040;
+    --red-light: #F5DADA;
+    --border: #DDD0BC;
+    --shadow: rgba(59,42,26,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Nunito', sans-serif;
+    color: var(--brown);
+    min-height: 100vh;
+    padding: 0 0 48px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--brown);
+    padding: 20px 24px 16px;
+    text-align: center;
+  }
+  .header-brand {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--accent-light);
+    letter-spacing: 0.5px;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+  .header p {
+    font-size: 13px;
+    color: #C8B99A;
+    margin-top: 6px;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .card-title {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* Input groups */
+  .field {
+    margin-bottom: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brown-light);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .field-row {
+    display: flex;
+    align-items: center;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .field-row:focus-within {
+    border-color: var(--accent);
+  }
+  .field-prefix {
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  .field-row input {
+    border: none;
+    background: transparent;
+    padding: 0 14px;
+    height: 48px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    color: var(--brown);
+    width: 100%;
+    outline: none;
+  }
+  .field-suffix {
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brown-light);
+    white-space: nowrap;
+  }
+
+  /* Slider */
+  .slider-wrap {
+    margin-top: 8px;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px var(--shadow);
+    cursor: pointer;
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--brown-light);
+    margin-top: 4px;
+  }
+
+  /* Calculate button */
+  .btn-calc {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    height: 52px;
+    font-size: 17px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-calc:hover { background: #A85C2E; }
+  .btn-calc:active { transform: scale(0.98); }
+
+  /* Results */
+  .results {
+    display: none;
+  }
+  .results.show { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .result-box {
+    background: var(--cream);
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .result-box .rb-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--brown-light);
+    margin-bottom: 6px;
+  }
+  .result-box .rb-value {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--brown);
+    line-height: 1.1;
+  }
+  .result-box .rb-sub {
+    font-size: 11px;
+    color: var(--brown-light);
+    margin-top: 3px;
+  }
+  .result-box.good { background: var(--green-light); border-color: #A0CFA8; }
+  .result-box.good .rb-label { color: var(--green); }
+  .result-box.good .rb-value { color: var(--green); }
+  .result-box.bad { background: var(--red-light); border-color: #DFAAAA; }
+  .result-box.bad .rb-label { color: var(--red); }
+  .result-box.bad .rb-value { color: var(--red); }
+
+  /* Freedom bar */
+  .freedom-bar {
+    background: linear-gradient(135deg, #3B2A1A 0%, #6B4C30 100%);
+    border-radius: 14px;
+    padding: 18px 18px;
+    margin-top: 4px;
+    text-align: center;
+    color: #fff;
+  }
+  .freedom-bar .fb-eyebrow {
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    color: var(--accent-light);
+    margin-bottom: 4px;
+  }
+  .freedom-bar .fb-headline {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .freedom-bar .fb-sub {
+    font-size: 13px;
+    color: #C8B99A;
+    margin-top: 6px;
+  }
+
+  /* Progress visual */
+  .compare-row {
+    margin-top: 4px;
+  }
+  .compare-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brown-light);
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    background: var(--border);
+    border-radius: 8px;
+    height: 14px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  }
+  .bar-fill.normal { background: var(--red); }
+  .bar-fill.prepay { background: var(--green); }
+
+  /* Footer nudge */
+  .footer-nudge {
+    text-align: center;
+    margin-top: 20px;
+    padding: 0 8px;
+  }
+  .footer-nudge p {
+    font-size: 13px;
+    color: var(--brown-light);
+    line-height: 1.6;
+  }
+  .footer-nudge strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 18px 0;
+  }
+
+  .section-title {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--brown);
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 360px) {
+    .result-grid { grid-template-columns: 1fr; }
+    .rb-value { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">@official.moneymatters</div>
+  <h1>Free EMI Prepayment Calculator</h1>
+  <p>Pata karo kitni jaldi ho sakti hai tumhari Freedom 🔓</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Loan Details daalo 👇</div>
+
+    <div class="field">
+      <label>Loan Amount</label>
+      <div class="field-row">
+        <span class="field-prefix">₹</span>
+        <input type="number" id="loanAmount" placeholder="2000000" value="2000000" min="10000" max="100000000">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Annual Interest Rate</label>
+      <div class="field-row">
+        <input type="number" id="interestRate" placeholder="8" value="8" min="1" max="30" step="0.1">
+        <span class="field-suffix">% per year</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="interestSlider" min="6" max="20" step="0.25" value="8">
+        <div class="slider-labels"><span>6%</span><span>10%</span><span>14%</span><span>20%</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Loan Tenure</label>
+      <div class="field-row">
+        <input type="number" id="tenure" placeholder="60" value="60" min="6" max="360">
+        <span class="field-suffix">months</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="tenureSlider" min="12" max="360" step="6" value="60">
+        <div class="slider-labels"><span>1 yr</span><span>5 yrs</span><span>15 yrs</span><span>30 yrs</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Extra Prepayment (per month)</label>
+      <div class="field-row">
+        <span class="field-prefix">₹</span>
+        <input type="number" id="prepayment" placeholder="5000" value="5000" min="0">
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="prepaySlider" min="0" max="50000" step="500" value="5000">
+        <div class="slider-labels"><span>₹0</span><span>₹10k</span><span>₹25k</span><span>₹50k</span></div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">Calculate My Freedom Date 🚀</button>
+  </div>
+
+  <!-- RESULTS SECTION -->
+  <div class="card results" id="resultsCard">
+    <div class="card-title">Tumhara Result ✅</div>
+
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="rb-label">Monthly EMI</div>
+        <div class="rb-value" id="r-emi">—</div>
+        <div class="rb-sub">fixed amount</div>
+      </div>
+      <div class="result-box bad">
+        <div class="rb-label">Without Prepayment</div>
+        <div class="rb-value" id="r-total-interest">—</div>
+        <div class="rb-sub">total interest paid</div>
+      </div>
+      <div class="result-box good">
+        <div class="rb-label">Interest Saved 🎉</div>
+        <div class="rb-value" id="r-saved">—</div>
+        <div class="rb-sub">by prepaying</div>
+      </div>
+      <div class="result-box good">
+        <div class="rb-label">Time Saved ⏱️</div>
+        <div class="rb-value" id="r-time-saved">—</div>
+        <div class="rb-sub">months early</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="freedom-bar" id="freedomBar">
+      <div class="fb-eyebrow">Tumhari Freedom Date</div>
+      <div class="fb-headline" id="r-freedom-date">—</div>
+      <div class="fb-sub" id="r-freedom-sub">—</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title">Normal vs Prepayment Timeline</div>
+    <div class="compare-row">
+      <div class="compare-label">
+        <span>Bina Prepayment</span>
+        <span id="r-normal-label">—</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill normal" id="bar-normal" style="width:100%"></div>
+      </div>
+      <div class="compare-label">
+        <span>Prepayment ke saath</span>
+        <span id="r-prepay-label">—</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill prepay" id="bar-prepay" style="width:70%"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-nudge">
+    <p>Banaaya hai <strong>@official.moneymatters</strong> ne 💛<br>
+    Paise ki baat, seedhi aur saaf.</p>
+  </div>
+
+</div>
+
+<script>
+  // Sync sliders with inputs
+  function syncSlider(inputId, sliderId, min, max) {
+    const input = document.getElementById(inputId);
+    const slider = document.getElementById(sliderId);
+    function updateSliderBg(sl) {
+      const pct = ((sl.value - sl.min) / (sl.max - sl.min)) * 100;
+      sl.style.setProperty('--pct', pct + '%');
+    }
+    input.addEventListener('input', () => {
+      let v = parseFloat(input.value);
+      if (!isNaN(v)) {
+        v = Math.max(min, Math.min(max, v));
+        slider.value = v;
+        updateSliderBg(slider);
+      }
+    });
+    slider.addEventListener('input', () => {
+      input.value = slider.value;
+      updateSliderBg(slider);
+    });
+    updateSliderBg(slider);
+  }
+  syncSlider('interestRate', 'interestSlider', 6, 20);
+  syncSlider('tenure', 'tenureSlider', 12, 360);
+  syncSlider('prepayment', 'prepaySlider', 0, 50000);
+
+  function fmt(n) {
+    if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + ' Cr';
+    if (n >= 100000) return '₹' + (n/100000).toFixed(2) + ' L';
+    if (n >= 1000) return '₹' + (n/1000).toFixed(1) + 'k';
+    return '₹' + Math.round(n);
+  }
+
+  function addMonths(date, months) {
+    const d = new Date(date);
+    d.setMonth(d.getMonth() + months);
+    return d;
+  }
+
+  function freedomDateLabel(months) {
+    const future = addMonths(new Date(), months);
+    return future.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+
+  function calcMonthsWithPrepay(principal, monthlyRate, emi, extra) {
+    let balance = principal;
+    let months = 0;
+    let totalInterest = 0;
+    while (balance > 0.01 && months < 5000) {
+      const interest = balance * monthlyRate;
+      totalInterest += interest;
+      // Last month: only pay remaining balance + interest, not full EMI+extra
+      if (balance + interest <= emi + extra) {
+        months++;
+        break;
+      }
+      balance -= (emi - interest + extra);
+      months++;
+    }
+    return { months, totalInterest };
+  }
+
+  function calculate() {
+    const P = parseFloat(document.getElementById('loanAmount').value) || 0;
+    const annualRate = parseFloat(document.getElementById('interestRate').value) || 0;
+    const tenureMonths = parseInt(document.getElementById('tenure').value) || 0;
+    const extra = parseFloat(document.getElementById('prepayment').value) || 0;
+
+    if (P <= 0 || annualRate <= 0 || tenureMonths <= 0) {
+      alert('Sahi values daalo bhai 😅');
+      return;
+    }
+
+    const r = annualRate / 100 / 12;
+
+    // EMI formula
+    const emi = (P * r * Math.pow(1 + r, tenureMonths)) / (Math.pow(1 + r, tenureMonths) - 1);
+
+    // Without prepayment
+    const totalPaid = emi * tenureMonths;
+    const totalInterestNormal = totalPaid - P;
+
+    // With prepayment
+    const { months: prepayMonths, totalInterest: totalInterestPrepay } = calcMonthsWithPrepay(P, r, emi, extra);
+
+    const savedInterest = totalInterestNormal - totalInterestPrepay;
+    const savedMonths = tenureMonths - prepayMonths;
+
+    // Show results
+    document.getElementById('r-emi').textContent = fmt(emi);
+    document.getElementById('r-total-interest').textContent = fmt(totalInterestNormal);
+    document.getElementById('r-saved').textContent = extra > 0 ? fmt(Math.max(0, savedInterest)) : '₹0';
+    document.getElementById('r-time-saved').textContent = extra > 0 ? Math.max(0, savedMonths) + ' months' : '0 months';
+
+    const freedomMonths = extra > 0 ? prepayMonths : tenureMonths;
+    document.getElementById('r-freedom-date').textContent = freedomDateLabel(freedomMonths);
+
+    const yrs = Math.floor(freedomMonths / 12);
+    const mo = freedomMonths % 12;
+    const label = (yrs > 0 ? yrs + ' saal ' : '') + (mo > 0 ? mo + ' mahine' : '');
+    document.getElementById('r-freedom-sub').textContent =
+      extra > 0
+        ? `Sirf ${label} mein hoga loan khatam! 🎉`
+        : `${label} mein hoga loan khatam (prepayment ke bina)`;
+
+    // Bar widths
+    const maxM = Math.max(tenureMonths, prepayMonths, 1);
+    document.getElementById('bar-normal').style.width = (tenureMonths / maxM * 100) + '%';
+    document.getElementById('bar-prepay').style.width = (prepayMonths / maxM * 100) + '%';
+
+    const normYrs = Math.floor(tenureMonths/12), normMo = tenureMonths%12;
+    const prepYrs = Math.floor(prepayMonths/12), prepMo = prepayMonths%12;
+    document.getElementById('r-normal-label').textContent =
+      (normYrs > 0 ? normYrs + 'y ' : '') + (normMo > 0 ? normMo + 'm' : '');
+    document.getElementById('r-prepay-label').textContent =
+      (prepYrs > 0 ? prepYrs + 'y ' : '') + (prepMo > 0 ? prepMo + 'm' : '');
+
+    const rc = document.getElementById('resultsCard');
+    rc.classList.add('show');
+    rc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Auto-calculate on load
+  window.addEventListener('load', calculate);
+</script>
+</body>
+</html>
